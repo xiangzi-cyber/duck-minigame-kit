@@ -18,5 +18,7 @@ req = open(os.path.join(KIT, 'template/01_需求.md'), encoding='utf-8').read().
 open(os.path.join(a.folder, '01_需求.md'), 'w', encoding='utf-8').write(req)
 open(os.path.join(a.folder, '02_更新日志.md'), 'w', encoding='utf-8').write(f'# 《{a.zh}》更新日志\n\n> 最新在上。每版写：改了什么、为什么、数值。改之前先备份到 游戏/备份/。\n\n## {today} v0.0 建项目\n- 用 duck-minigame-kit 模板生成\n')
 shutil.copy(os.path.join(KIT, 'template/03_验收清单.md'), os.path.join(a.folder, '03_验收清单.md'))
+shutil.copy(os.path.join(KIT, 'template/05_IP判断记录.md'), os.path.join(a.folder, '05_IP判断记录.md'))
 print('已建好：', a.folder)
-print('下一步：填 01_需求.md → 在 游戏/src.html 里搜「【改】」写核心循环 → python3 build_toy.py 打包')
+print('第一件事：J0 做不做，交给主脑赛博小晚 3.0（docs/主脑_赛博小晚.md），结论记进 05_IP判断记录.md')
+print('然后：填 01_需求.md → 在 游戏/src.html 里搜「【改】」写核心循环 → python3 build_toy.py 打包')

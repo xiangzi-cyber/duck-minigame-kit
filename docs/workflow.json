@@ -1,79 +1,374 @@
 {
   "name": "叠叠鸭小游戏快速搭建流程",
-  "version": "1.2.0",
-  "principle": "先定约束和核心循环 → 当晚出能玩的 v0.1 → 一版只改一件事 → 打分 → 上架 → 复盘回灌",
+  "version": "1.4.0",
+  "principle": "主脑（赛博小晚 3.0）管 IP 判断，执行者管怎么做；先判断做不做 → 当晚出 v0.1 → 一版改一件事 → 打分 → 上架 → 复盘回灌",
   "steps": [
-    {"id": 0, "key": "brief", "name": "立项", "phase": "前期", "time": "半天",
-     "goal": "写代码之前，把会影响全局的决定一次定清",
-     "inputs": ["用户的想法", "平台与商单规则", "可复用资产"],
-     "actions": ["new_game.py 建项目", "填 01_需求.md：硬约束、可复用资产", "列三个方向（优缺点 + 工作量），推荐一个", "写一句话玩法和核心循环，倒推视频高光"],
-     "outputs": ["01_需求.md", "项目文件夹"],
-     "tools": ["tools/new_game.py", "template/01_需求.md"],
-     "gates": ["用户拍板方向", "硬约束全部确认（截止、平台规则、是否参加当期活动）"],
-     "pitfalls": ["上架限制到最后一天才碰到", "做到一半换方向"]},
-    {"id": 1, "key": "v01", "name": "v0.1 可玩原型", "phase": "制作", "time": "当晚",
-     "goal": "只求从头玩到尾：开始、玩、输、赢、结算",
-     "inputs": ["01_需求.md", "src_template.html"],
-     "actions": ["在 src.html 搜「【改】」写核心循环", "美术先用现成的或形状占位", "跑冒烟测试"],
-     "outputs": ["游戏/src.html v0.1"],
-     "tools": ["tools/smoke_test.js"],
-     "gates": ["冒烟测试通过", "手机上能从头玩到尾"],
-     "pitfalls": ["第一版就打磨细节"]},
-    {"id": 2, "key": "art", "name": "美术统一", "phase": "制作", "time": "v0.2–v0.4",
-     "goal": "截任意一帧都看得出是叠叠鸭",
-     "inputs": ["鸭卡原画", "design-dna.json"],
-     "actions": ["AI 生图：一张一只、纯绿底 → 去底", "需要动就做序列帧（每帧不少于 0.17 秒）", "按头的大小对齐缩放", "美术任务卡给 Kimi / 豆包（含验收清单）"],
-     "outputs": ["游戏/img_src/*.webp"],
-     "tools": ["docs/鸭子比例规范.md"],
-     "gates": ["画风统一", "角色比例一致"],
-     "pitfalls": ["代码画角色很丑", "序列帧太快像抽搐"]},
-    {"id": 3, "key": "hooks", "name": "测试口子", "phase": "制作", "time": "v0.4",
-     "goal": "引擎和画面分开，测试与录视频可复现",
-     "inputs": ["Agent 接口规范"],
-     "actions": ["补全 Engine.brief()：玩家看得到的信息", "act() 加新指令", "模拟玩家测难度"],
-     "outputs": ["start / brief / act / result 四个口子"],
-     "tools": ["docs/叠叠鸭游戏_Agent接口规范.md", "tools/smoke_test.js"],
-     "gates": ["只用口子能自动打完一局", "不是人人都能通关，也不是没人能"],
-     "pitfalls": ["口子对外暴露（只在 #dev 开）"]},
-    {"id": 4, "key": "feel", "name": "手感", "phase": "制作", "time": "v0.5–v0.9",
-     "goal": "把「感觉不对」翻译成数字",
-     "inputs": ["用户试玩感受", "同类游戏 2–3 款", "开源项目 1 个"],
-     "actions": ["查参考", "速度分档、档内不变", "判定按毫秒", "数字写进手感标准"],
-     "outputs": ["手感标准（新增或更新）"],
-     "tools": ["docs/叠塔类游戏_手感标准.md"],
-     "gates": ["用户试玩 3 局说得出哪里爽、哪里卡"],
-     "pitfalls": ["每层都变速、随机忽快忽慢"]},
-    {"id": 5, "key": "ui", "name": "界面与双语", "phase": "后期", "time": "半天",
-     "goal": "中英两套流程都不出框、不重叠",
-     "inputs": ["S 文字表"],
-     "actions": ["所有文字放 S 表", "#dev 打开看 [越界] 0 条", "英文用词过一遍"],
-     "outputs": ["中英流程截图"],
-     "tools": ["src 里的 boundsCheck"],
-     "gates": ["中英流程截图都看过", "越界 0 条"],
-     "pitfalls": ["按钮压住结算面板", "英文用词有贬义"]},
-    {"id": 6, "key": "score", "name": "打分与验收", "phase": "后期", "time": "2 小时",
-     "goal": "达到可以交付的线",
-     "inputs": ["商单质量标准", "03_验收清单.md"],
-     "actions": ["按质量标准打分", "逐条过验收清单", "小问题攒成一批改"],
-     "outputs": ["打分结果", "勾完的验收清单"],
-     "tools": ["docs/商单质量标准.md", "template/03_验收清单.md"],
-     "gates": ["70 分以上", "必过项全勾"],
-     "pitfalls": ["v0.9 之后零碎出十几个小版本"]},
-    {"id": 7, "key": "ship", "name": "上架", "phase": "发行", "time": "半天",
-     "goal": "Toy 上传一次通过",
-     "inputs": ["src.html", "img_src", "封面 4:3 JPG", "图标 1:1"],
-     "actions": ["build_toy.py 拆分打包 + zip", "check_toy.py 自动检查", "真手机 + Toy 移动端预览各试一次", "按填表标准上传"],
-     "outputs": ["Toy 包 zip", "正式链接"],
-     "tools": ["tools/build_toy.py", "tools/check_toy.py", "docs/B站Toy上传_填表标准.md"],
-     "gates": ["检查全 ✅", "真机试过"],
-     "pitfalls": ["index.html 超 1MB", "App 内被胶囊挡住", "DPR 太高手机卡"]},
-    {"id": 8, "key": "retro", "name": "复盘与回灌", "phase": "进化", "time": "半小时",
-     "goal": "把这一单的经验变成下一单的默认做法",
-     "inputs": ["02_更新日志.md", "验收清单", "上架检查"],
-     "actions": ["retro.py 生成 04_复盘.md", "补全做对的、踩的坑", "整理回灌清单：改哪个文件", "用户批准后改通用文件，记 CHANGELOG"],
-     "outputs": ["04_复盘.md", "工具包新版本"],
-     "tools": ["tools/retro.py", "template/04_复盘.md", "CHANGELOG.md"],
-     "gates": ["回灌清单每条都有批准结果", "批准的已改完并记进 CHANGELOG"],
-     "pitfalls": ["做完就结束，下一单重复踩坑"]}
-  ]
+    {
+      "id": 0,
+      "key": "brief",
+      "name": "立项",
+      "phase": "前期",
+      "time": "半天",
+      "goal": "先判断做不做，再把会影响全局的决定一次定清",
+      "inputs": [
+        "用户的想法",
+        "平台与商单规则",
+        "可复用资产",
+        "IP 档案"
+      ],
+      "actions": [
+        "J0 交主脑：做不做（两条都过才往下）",
+        "new_game.py 建项目，填 01_需求.md：硬约束、可复用资产",
+        "列三个方向 → J1 交主脑选出 IP 加成最大的",
+        "写一句话玩法和核心循环，倒推视频高光"
+      ],
+      "outputs": [
+        "01_需求.md",
+        "项目文件夹"
+      ],
+      "tools": [
+        "docs/主脑_赛博小晚.md",
+        "docs/IP档案.md",
+        "tools/new_game.py",
+        "template/01_需求.md"
+      ],
+      "gates": [
+        "J0 主脑结论为「做」且两条都过",
+        "J1 主脑推荐 + 用户拍板方向",
+        "硬约束全部确认（截止、平台规则、是否参加当期活动）"
+      ],
+      "pitfalls": [
+        "为了接单乱做游戏，稀释 IP",
+        "上架限制到最后一天才碰到",
+        "做到一半换方向"
+      ],
+      "brain": [
+        {
+          "id": "J0",
+          "name": "做不做",
+          "ask": "符合游戏气质？对 IP 特质有加成？"
+        },
+        {
+          "id": "J1",
+          "name": "选方向",
+          "ask": "三个方向哪个给 IP 加成最大？"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "key": "v01",
+      "name": "v0.1 可玩原型",
+      "phase": "制作",
+      "time": "当晚",
+      "goal": "只求从头玩到尾：开始、玩、输、赢、结算",
+      "inputs": [
+        "01_需求.md",
+        "src_template.html"
+      ],
+      "actions": [
+        "在 src.html 搜「【改】」写核心循环",
+        "美术先用现成的或形状占位",
+        "跑冒烟测试"
+      ],
+      "outputs": [
+        "游戏/src.html v0.1"
+      ],
+      "tools": [
+        "tools/smoke_test.js"
+      ],
+      "gates": [
+        "冒烟测试通过",
+        "手机上能从头玩到尾"
+      ],
+      "pitfalls": [
+        "第一版就打磨细节"
+      ],
+      "brain": []
+    },
+    {
+      "id": 2,
+      "key": "art",
+      "name": "美术统一",
+      "phase": "制作",
+      "time": "v0.2–v0.4",
+      "goal": "截任意一帧都看得出是叠叠鸭",
+      "inputs": [
+        "鸭卡原画",
+        "design-dna.json"
+      ],
+      "actions": [
+        "AI 生图：一张一只、纯绿底 → 去底",
+        "需要动就做序列帧（每帧不少于 0.17 秒）",
+        "按头的大小对齐缩放",
+        "美术任务卡给 Kimi / 豆包（含验收清单）"
+      ],
+      "outputs": [
+        "游戏/img_src/*.webp"
+      ],
+      "tools": [
+        "docs/鸭子比例规范.md"
+      ],
+      "gates": [
+        "J2 主脑判「像」",
+        "角色比例一致"
+      ],
+      "pitfalls": [
+        "代码画角色很丑",
+        "序列帧太快像抽搐"
+      ],
+      "brain": [
+        {
+          "id": "J2",
+          "name": "像不像",
+          "ask": "一眼是不是叠叠鸭？三只鸭有没有走样？"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "key": "hooks",
+      "name": "测试口子",
+      "phase": "制作",
+      "time": "v0.4",
+      "goal": "引擎和画面分开，测试与录视频可复现",
+      "inputs": [
+        "Agent 接口规范"
+      ],
+      "actions": [
+        "补全 Engine.brief()：玩家看得到的信息",
+        "act() 加新指令",
+        "模拟玩家测难度"
+      ],
+      "outputs": [
+        "start / brief / act / result 四个口子"
+      ],
+      "tools": [
+        "docs/叠叠鸭游戏_Agent接口规范.md",
+        "tools/smoke_test.js"
+      ],
+      "gates": [
+        "只用口子能自动打完一局",
+        "不是人人都能通关，也不是没人能"
+      ],
+      "pitfalls": [
+        "口子对外暴露（只在 #dev 开）"
+      ],
+      "brain": []
+    },
+    {
+      "id": 4,
+      "key": "feel",
+      "name": "手感",
+      "phase": "制作",
+      "time": "v0.5–v0.9",
+      "goal": "把「感觉不对」翻译成数字",
+      "inputs": [
+        "用户试玩感受",
+        "同类游戏 2–3 款",
+        "开源项目 1 个"
+      ],
+      "actions": [
+        "查参考",
+        "速度分档、档内不变",
+        "判定按毫秒",
+        "数字写进手感标准"
+      ],
+      "outputs": [
+        "手感标准（新增或更新）"
+      ],
+      "tools": [
+        "docs/叠塔类游戏_手感标准.md"
+      ],
+      "gates": [
+        "用户试玩 3 局说得出哪里爽、哪里卡"
+      ],
+      "pitfalls": [
+        "每层都变速、随机忽快忽慢"
+      ],
+      "brain": []
+    },
+    {
+      "id": 5,
+      "key": "ui",
+      "name": "界面与双语",
+      "phase": "后期",
+      "time": "半天",
+      "goal": "中英两套流程都不出框、不重叠",
+      "inputs": [
+        "S 文字表"
+      ],
+      "actions": [
+        "所有文字放 S 表",
+        "#dev 打开看 [越界] 0 条",
+        "英文用词过一遍"
+      ],
+      "outputs": [
+        "中英流程截图"
+      ],
+      "tools": [
+        "src 里的 boundsCheck"
+      ],
+      "gates": [
+        "越界 0 条，中英流程截图都看过",
+        "J3 主脑判「对味」"
+      ],
+      "pitfalls": [
+        "按钮压住结算面板",
+        "英文用词有贬义"
+      ],
+      "brain": [
+        {
+          "id": "J3",
+          "name": "对不对味",
+          "ask": "中英文字、台词、梗是不是叠叠鸭口吻？"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "key": "score",
+      "name": "打分与验收",
+      "phase": "后期",
+      "time": "2 小时",
+      "goal": "达到可以交付的线",
+      "inputs": [
+        "商单质量标准",
+        "03_验收清单.md"
+      ],
+      "actions": [
+        "按质量标准打分",
+        "逐条过验收清单",
+        "小问题攒成一批改"
+      ],
+      "outputs": [
+        "打分结果",
+        "勾完的验收清单"
+      ],
+      "tools": [
+        "docs/商单质量标准.md",
+        "template/03_验收清单.md"
+      ],
+      "gates": [
+        "70 分以上（IP 项由主脑 J4 打分）",
+        "必过项全勾"
+      ],
+      "pitfalls": [
+        "v0.9 之后零碎出十几个小版本"
+      ],
+      "brain": [
+        {
+          "id": "J4",
+          "name": "IP 分",
+          "ask": "质量标准里 IP 相关项打几分？"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "key": "ship",
+      "name": "上架",
+      "phase": "发行",
+      "time": "半天",
+      "goal": "Toy 上传一次通过",
+      "inputs": [
+        "src.html",
+        "img_src",
+        "封面 4:3 JPG",
+        "图标 1:1"
+      ],
+      "actions": [
+        "build_toy.py 拆分打包 + zip",
+        "check_toy.py 自动检查",
+        "真手机 + Toy 移动端预览各试一次",
+        "按填表标准上传"
+      ],
+      "outputs": [
+        "Toy 包 zip",
+        "正式链接"
+      ],
+      "tools": [
+        "tools/build_toy.py",
+        "tools/check_toy.py",
+        "docs/B站Toy上传_填表标准.md"
+      ],
+      "gates": [
+        "检查全 ✓，真机试过",
+        "J5 主脑判对外呈现讲清了叠叠鸭"
+      ],
+      "pitfalls": [
+        "index.html 超 1MB",
+        "App 内被胶囊挡住",
+        "DPR 太高手机卡"
+      ],
+      "brain": [
+        {
+          "id": "J5",
+          "name": "对外怎么讲",
+          "ask": "名字、封面、介绍、推文讲清叠叠鸭了吗？"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "key": "retro",
+      "name": "复盘与回灌",
+      "phase": "进化",
+      "time": "半小时",
+      "goal": "把这一单的经验变成下一单的默认做法",
+      "inputs": [
+        "02_更新日志.md",
+        "05_IP判断记录.md",
+        "验收清单",
+        "上架检查"
+      ],
+      "actions": [
+        "retro.py 生成 04_复盘.md",
+        "J6 交主脑：IP 加成 / 损耗，IP 档案要不要改",
+        "整理回灌清单：改哪个文件",
+        "用户批准后改通用文件，记 CHANGELOG"
+      ],
+      "outputs": [
+        "04_复盘.md",
+        "工具包新版本"
+      ],
+      "tools": [
+        "tools/retro.py",
+        "template/04_复盘.md",
+        "CHANGELOG.md"
+      ],
+      "gates": [
+        "回灌清单每条都有批准结果",
+        "批准的已改完并记进 CHANGELOG"
+      ],
+      "pitfalls": [
+        "做完就结束，下一单重复踩坑"
+      ],
+      "brain": [
+        {
+          "id": "J6",
+          "name": "IP 复盘",
+          "ask": "给 IP 加了什么、伤了什么？档案要改吗？"
+        }
+      ]
+    }
+  ],
+  "brain": {
+    "name": "赛博小晚 3.0",
+    "skill": "cyber-xiaowan",
+    "install": "04_工作流/pv-skills-zip/cyber-xiaowan-3.0.0.zip",
+    "source": "https://github.com/cyberxiaowan/cyber-xiaowan",
+    "role": "所有叠叠鸭 IP 判断：做不做、选方向、像不像、对不对味、IP 分、对外怎么讲、IP 复盘",
+    "standard": "docs/IP档案.md",
+    "protocol": "docs/主脑_赛博小晚.md",
+    "log": "05_IP判断记录.md",
+    "returns": [
+      "结论",
+      "决定性理由",
+      "落在哪条 IP 特质",
+      "唯一会改变结论的未知"
+    ],
+    "decider": "小金鱼箱子",
+    "fallback": "没装先提醒用户安装；装不了才按方法摘要自判，并记「未调用小晚」"
+  }
 }

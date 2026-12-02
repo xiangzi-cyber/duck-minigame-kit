@@ -102,6 +102,10 @@ for k, (s, (x, y)) in enumerate(zip(S, pos)):
     T(d, (x + bw / 2, y + 32), f"{s['id']}  {s['name']}", font=font(36), fill=WHITE, anchor='mm')
     T(d, (x + bw / 2, y + 95), s['time'], font=font(28), fill=col, anchor='mm')
     for j, l in enumerate(wrap(d, s['goal'], 24, bw - 40)[:3]): T(d, (x + bw / 2, y + 132 + j * 30), l, font=font(24), fill=INK, anchor='mm')
+    bx = x + bw - 16
+    for bb in reversed(s.get('brain', [])):
+        bw2 = int(tl(d, bb['id'], 24)) + 26; bx -= bw2
+        im.alpha_composite(panel(bw2, 38, fill=DEEP, r=19, border=3, shadow=4), (bx, y - 22)); d = ImageDraw.Draw(im); T(d, (bx + 13, y - 18), bb['id'], font=font(24), fill=YEL); bx -= 8
 for k in range(len(S) - 1):
     (x1, y1), (x2, y2) = pos[k], pos[k + 1]
     if y1 == y2:
@@ -113,6 +117,7 @@ x8, y8 = pos[8]; x0, y0 = pos[0]
 d.line((x8, y8 + bh / 2, 30, y8 + bh / 2), fill=DEEP, width=8); d.line((30, y8 + bh / 2, 30, y0 + bh / 2), fill=DEEP, width=8); arrow(d, 30, y0 + bh / 2, x0 - 8, y0 + bh / 2, col=DEEP)
 s1 = sticker('回灌：经验变成下一单的默认做法', 30, YEL, stroke=5, shadow=5); im.alpha_composite(s1, (60, 540))
 lg = 70
+im.alpha_composite(panel(64, 36, fill=DEEP, r=18, border=3, shadow=4), (1120, 973)); d = ImageDraw.Draw(im); T(d, (1140, 976), 'J', font=font(24), fill=YEL); T(d, (1200, 975), '= 交给主脑（赛博小晚 3.0）做 IP 判断', font=font(28), fill=INK)
 for nm, col in PH.items():
     d.rounded_rectangle((lg, 975, lg + 34, 1009), radius=8, fill=col, outline=INK, width=3); T(d, (lg + 44, 975), nm, font=font(28), fill=INK); lg += 150
 footer(im); save(im, 'overview')
@@ -121,19 +126,29 @@ footer(im); save(im, 'overview')
 for s in S:
     im = canvas(); col = PH[s['phase']]
     header(im, f"第 {s['id']} 步 · {s['name']}", f"{s['time']}　｜　{s['goal']}", s['phase'], col); d = ImageDraw.Draw(im)
-    y = 215; h = 440
+    y = 205; h = 400
     box(im, 60, y, 380, h, fill=LIGHT, title='输入', items=s['inputs'], size=30)
-    box(im, 520, y, 840, h, fill=WHITE, title='做什么', items=[f'{i + 1}. {a}' for i, a in enumerate(s['actions'])], bullet='', size=32)
+    box(im, 520, y, 840, h, fill=WHITE, title='做什么', items=[f'{i + 1}. {a}' for i, a in enumerate(s['actions'])], bullet='', size=31)
     box(im, 1440, y, 420, h, fill=PALE_O, title='产出', tcol=ORA, items=s['outputs'], size=30)
     arrow(d, 452, y + h / 2, 508, y + h / 2); arrow(d, 1372, y + h / 2, 1428, y + h / 2)
-    y2 = 690; h2 = 250
-    box(im, 60, y2, 1100, h2, fill=PALE_Y, title='关卡：全部通过才进入下一步', tcol=(150, 110, 0), items=s['gates'], bullet='✓', size=30)
-    box(im, 1200, y2, 660, h2, fill=PALE_R, title='在防哪些坑', tcol=RED, items=s['pitfalls'], bullet='!', size=30)
+    y2 = 630; h2 = 215
+    box(im, 60, y2, 1100, h2, fill=PALE_Y, title='关卡：全部通过才进入下一步', tcol=(150, 110, 0), items=s['gates'], bullet='✓', size=29)
+    box(im, 1200, y2, 660, h2, fill=PALE_R, title='在防哪些坑', tcol=RED, items=s['pitfalls'], bullet='!', size=29)
+    yb = 870; d = ImageDraw.Draw(im)
+    if s.get('brain'):
+        im.alpha_composite(panel(1800, 76, fill=DEEP, r=26, shadow=7), (60, yb)); d = ImageDraw.Draw(im)
+        T(d, (90, yb + 18), '交给主脑 · 赛博小晚 3.0', font=font(32), fill=YEL)
+        tx = 500
+        for b in s['brain']:
+            t = f"{b['id']} {b['name']}：{b['ask']}"
+            T(d, (tx, yb + 22), t, font=font(26), fill=WHITE); tx += int(tl(d, t, 26)) + 40
+    else:
+        T(d, (60, yb + 22), '这一步没有 IP 判断：执行者按标准自己做，不打扰主脑', font=font(28), fill=GREY)
     tx = 60; T(d, (tx, 975), '用到：', font=font(28), fill=GREY); tx += 90
     for t in s['tools']:
         w = int(tl(d, t, 24)) + 36
         if tx + w > 1700: break
-        im.alpha_composite(panel(w, 44, fill=WHITE, r=22, border=3, shadow=4), (tx, 968)); T(d, (tx + 18, 976), t, font=font(24), fill=PUR); tx += w + 16
+        im.alpha_composite(panel(w, 44, fill=WHITE, r=22, border=3, shadow=4), (tx, 968)); d = ImageDraw.Draw(im); T(d, (tx + 18, 976), t, font=font(24), fill=PUR); tx += w + 16
     footer(im); save(im, f"step-{s['id']:02d}")
 
 # ---------- 工具包地图 ----------
@@ -178,6 +193,26 @@ for (t, sub, c), (x, y) in zip(nodes, pts):
 c = sticker('下一单', 54, YEL); im.alpha_composite(c, (cx - c.width // 2, cy - 60)); T(d, (cx, cy + 30), '默认就带上这一单的经验', font=font(28), fill=INK, anchor='mm')
 box(im, 60, 935, 1800, 90, fill=PALE_Y, title=None, items=['判断标准：下一个游戏大概率还会遇到 → 回灌进模板 / 脚本 / 文档；只属于这个游戏 → 留在本单复盘'], bullet='', size=32)
 footer(im); save(im, 'loop')
+
+# ---------- 主脑与执行 ----------
+im = canvas(); header(im, '主脑 + 执行：围绕主脑搭建', '脑管「该不该、对不对」（IP 判断），手管「怎么做」（代码、出图、检查）', '架构', DEEP); d = ImageDraw.Draw(im)
+im.alpha_composite(panel(1100, 200, fill=DEEP, r=34), (410, 205)); d = ImageDraw.Draw(im)
+st_ = sticker('主脑 · 赛博小晚 3.0', 54, YEL); im.alpha_composite(st_, (960 - st_.width // 2, 225)); d = ImageDraw.Draw(im)
+T(d, (960, 330), '依据 IP 档案做判断：结论 + 决定性理由 + 唯一会改变结论的未知', font=font(28), fill=WHITE, anchor='mm')
+T(d, (960, 372), '小金鱼箱子拍板', font=font(28), fill=YEL, anchor='mm')
+js = [(b['id'], b['name'], st['id']) for st in S for b in st.get('brain', [])]
+gw = 238; gx = (1920 - (len(js) * gw + (len(js) - 1) * 12)) // 2
+for i, (jid, nm, sid) in enumerate(js):
+    x = gx + i * (gw + 12); d.line((x + gw / 2, 410, x + gw / 2, 470), fill=DEEP, width=5)
+    im.alpha_composite(panel(gw, 120, fill=WHITE, r=22), (x, 470)); d = ImageDraw.Draw(im)
+    T(d, (x + gw / 2, 505), jid, font=font(36), fill=DEEP, anchor='mm'); T(d, (x + gw / 2, 552), nm, font=font(28), fill=INK, anchor='mm')
+    T(d, (x + gw / 2, 625), f'第 {sid} 步', font=font(24), fill=GREY, anchor='mm')
+im.alpha_composite(panel(1800, 250, fill=LIGHT, r=30), (60, 680)); d = ImageDraw.Draw(im)
+T(d, (100, 705), '执行 · Claude + duck-minigame 工具包', font=font(40), fill=PUR)
+T(d, (100, 772), '0 立项 → 1 v0.1 → 2 美术 → 3 测试口子 → 4 手感 → 5 界面双语 → 6 打分 → 7 上架 → 8 复盘', font=font(31), fill=INK)
+T(d, (100, 832), '不是 IP 的事（数值、代码、打包、填表）执行者自己按标准做，不打扰主脑', font=font(28), fill=GREY)
+T(d, (100, 876), '每次判断记进 05_IP判断记录.md；没装小晚先提醒安装，装不了才按方法摘要自判并注明', font=font(28), fill=GREY)
+footer(im); save(im, 'brain')
 
 # ---------- 人看图，Agent 读数据 ----------
 im = canvas(); header(im, '人看得懂，Agent 也看得懂', '同一份数据，两种读法：改一处，两边一起更新', '说明', DEEP); d = ImageDraw.Draw(im)
