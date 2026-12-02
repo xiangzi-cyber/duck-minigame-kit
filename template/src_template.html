@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- ⚠️ Toy 名称会自动读这个标题：开工就写正式名 -->
+<title>__TITLE_ZH__ · __TITLE_EN__</title>
+<style>
+__FONTCSS__
+  html,body{margin:0;height:100%;background:#1B1035;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  canvas{display:block;border-radius:20px;box-shadow:0 0 0 5px #1B1230,0 20px 60px rgba(0,0,0,.5)}
+</style>
+<!-- B站 Toy SDK：仅 B站环境可用；async 加载，失败不影响游戏 -->
+<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js" async onerror="console.warn('[ToySDK] 非B站环境，未加载')"></script>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="540" height="960"></canvas></div>
+<script>
+/* =====================================================================
+   叠叠鸭小游戏 · 起步模板（duck-minigame-kit）
+   固定部分（不用改）：画布适配 / DPR≤2 / B站安全区 / 存档 / 中英双语 /
+   固定种子随机 / Agent 测试口子 / 按钮与输入 / 静音 / 语言切换 / 越界检查
+   要改的部分：搜索「【改】」
+   ===================================================================== */
+(() => {
+const GAME_ID = '__GAME_ID__';            // 存档前缀，每个游戏不同
+const A = __ASSETS__;                     // 构建时替换成「图片名 → img 文件夹里的相对路径」
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const W = 540, H = 960; let DPR = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W*DPR; cv.height = H*DPR; g.scale(DPR, DPR);
+
+// ---------- 品牌（来自 00_品牌资产/design-dna.json，不要另起色值）----------
+const LINE='#1B1230', INK='#2D1B4E', PUR='#8238C8', YEL='#FFD23F', ORA='#FF8500', CREAM='#FFF7E6', PINK='#FF6FB5';
+const FONT = '"Fredoka","ZCOOL KuaiLe","PingFang SC",sans-serif';
+
+// ---------- 存档（try/catch：有的环境不给 localStorage）----------
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(GAME_ID+'_'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(GAME_ID+'_'+k, JSON.stringify(v)); } catch(e){} }
+};
+const IMG = {}; for (const k in A){ const im = new Image(); im.src = A[k]; IMG[k] = im; }
+
+// ---------- 中英双语【改】：所有文字都放这里，不在绘制代码里写死 ----------
+let LANG = store.get('lang', null) || (/^zh/i.test(navigator.language||'') ? 'zh' : 'en');
+const S = {
+  zh: { title:'__TITLE_ZH__', sub:'一句话玩法写这里', start:'开始', again:'再来一局', home:'首页',
+        score:n=>`得分 ${n}`, best:n=>`最高 ${n}`, over:'这局结束啦', win:'通关！',
+        tiers:[['夯','神了'],['顶级','很强'],['人上人','不错'],['NPC','一般'],['拉完了','再来']] },
+  en: { title:'__TITLE_EN__', sub:'One-line pitch here', start:'START', again:'PLAY AGAIN', home:'Home',
+        score:n=>`Score ${n}`, best:n=>`Best ${n}`, over:'Game over', win:'You win!',
+        tiers:[['GOATED','Legendary'],['TOP TIER','Great'],['PRETTY GOOD','Nice'],['NPC','Okay'],["IT'S OVER",'Try again']] },
+};
+const T = (k,...a) => { const v = S[LANG][k]; return typeof v==='function' ? v(...a) : v; };
+function setTitle(){ document.title = LANG==='zh' ? '__TITLE_ZH__' : '__TITLE_EN__'; }
+
+// ---------- 固定种子随机（录视频、自动测试可复现）----------
+function mulberry(a){ return () => { a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let RNG = mulberry(1);
+
+// ---------- 绘制工具 ----------
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function fitSize(text, size, maxW){ g.font = `${size}px ${FONT}`; const w = g.measureText(text).width; return w > maxW ? Math.floor(size*maxW/w) : size; }
+// 普通文字：放不下自动缩小（maxW 默认 = 画面宽 - 两边 24 安全边距）
+function txt(t, x, y, size, color, align='center', maxW=W-48){ const s = fitSize(t, size, maxW); g.font = `${s}px ${FONT}`; g.textAlign = align; g.fillStyle = color; g.fillText(t, x, y); boundsCheck(t, x, y, s, align); }
+// 贴纸字：墨色粗描边 + 硬阴影（品牌规范，不用模糊阴影）
+function sticker(t, x, y, size, color=YEL, align='center', stroke=LINE, maxW=W-48){
+  const s = fitSize(t, size, maxW); g.font = `${s}px ${FONT}`; g.textAlign = align; g.lineJoin = 'round';
+  g.lineWidth = Math.max(6, s*0.22); g.strokeStyle = stroke;
+  g.fillStyle = stroke; g.fillText(t, x+3, y+4); g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); boundsCheck(t, x, y, s, align); }
+function panel(x,y,w,h,r=24,fill=CREAM){ g.fillStyle=LINE; rr(x+4,y+6,w,h,r); g.fill(); g.fillStyle=fill; rr(x,y,w,h,r); g.fill(); g.lineWidth=5; g.strokeStyle=LINE; g.stroke(); }
+
+// ---------- 按钮（每帧重画，点击用 hit 判断）----------
+let buttons = [];
+function button(id, label, x, y, w, h, fill=ORA, size=34){
+  const pressed = st.press===id; const dy = pressed?4:0;
+  g.fillStyle=LINE; rr(x+2, y+8, w, h, h/2); g.fill();
+  g.fillStyle=fill; rr(x, y+dy, w, h, h/2); g.fill(); g.lineWidth=5; g.strokeStyle=LINE; g.stroke();
+  sticker(label, x+w/2, y+h/2+size*0.36+dy, size, '#fff', 'center', LINE, w-24);
+  buttons.push({id, x, y, w, h});
+}
+
+// ---------- 声音（WebAudio 合成，无需音频文件；首次点击后才能出声）----------
+let AC = null, muted = store.get('mute', false);
+function audio(){ if (!AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if (AC && AC.state==='suspended') AC.resume(); }
+function beep(f=660, d=0.08, type='square', v=0.06){ if (muted || !AC) return; const o=AC.createOscillator(), a=AC.createGain(); o.type=type; o.frequency.value=f; a.gain.setValueAtTime(v, AC.currentTime); a.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+d); o.connect(a).connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }
+const SFX = { click:()=>beep(880,0.05), good:()=>beep(990,0.1,'triangle'), bad:()=>beep(180,0.2,'sawtooth') };
+
+// =====================================================================
+// 游戏状态【改】：核心循环写在这里。phase：title / play / over / win
+// =====================================================================
+let st = { phase:'title', press:null };
+let best = store.get('best', 0);
+function reset(phase='title', seed){
+  const sd = seed ?? (Date.now() % 1e9); RNG = mulberry(sd);
+  st = { seed: sd, phase, press:null, time:0, score:0, turn:0, overT:0, shake:0 };
+  // 【改】初始化这一局的数据
+}
+function startGame(seed){ reset('play', seed); SFX.click(); }
+function endGame(win){ st.phase = win ? 'win' : 'over'; st.overT = 0; if (st.score > best){ best = st.score; store.set('best', best); } }
+function rating(){ const t = S[LANG].tiers; const i = Math.max(0, Math.min(4, 4 - Math.floor(st.score/10))); return t[i]; } // 【改】评级规则
+
+// 唯一的玩家操作【改】：人点屏幕 = Engine.act('TAP')
+function playerAction(){
+  if (st.phase!=='play') return;
+  st.turn++; st.score++; SFX.good();
+  if (st.score >= 50) endGame(true);
+}
+function update(dt){
+  if (st.phase==='play'){ st.time += dt; /* 【改】每帧逻辑 */ }
+  if (st.phase==='over' || st.phase==='win') st.overT += dt;
+  st.shake *= Math.pow(0.0006, dt);   // 平滑衰减的震屏
+}
+
+// ---------- Agent 测试口子（04_工作流/叠叠鸭游戏_Agent接口规范.md）----------
+// 用途：①模拟玩家测难度 ②录宣传视频的实机镜头可复现 ③以后做人机版
+// 发布版只在地址带 #dev 时挂到 window.game，平时不对外
+const Engine = {
+  start(seed){ startGame(seed); return { seed: st.seed }; },
+  brief(){ return { phase: st.phase, turn: st.turn, score: st.score /* 【改】把玩家能看到的信息都放进来 */ }; },
+  act(cmd){ const v = String(cmd).trim().split(/\s+/)[0].toUpperCase();
+    if (st.phase!=='play') return { ok:false, error:'not playing' };
+    if (v==='TAP'){ playerAction(); return { ok:true }; }
+    if (v==='WAIT') return { ok:true };
+    return { ok:false, error:'unknown command: TAP / WAIT' }; },
+  result(){ const [tier] = rating(); return { phase: st.phase, score: st.score, tier, seed: st.seed }; }
+};
+const DEV = /dev/.test(location.hash);
+if (DEV) window.game = Engine;
+
+// ---------- 越界检查（只在 #dev 时）：文字超出安全边距就打印 ----------
+const BOUNDS = [];
+function boundsCheck(t, x, y, size, align){ if (!DEV) return; const w = g.measureText(t).width; const l = align==='center' ? x-w/2 : (align==='right' ? x-w : x); if (l < 24-0.5 || l+w > W-24+0.5) { const k = t+'@'+st.phase; if (!BOUNDS.includes(k)){ BOUNDS.push(k); console.warn('[越界]', LANG, st.phase, JSON.stringify(t), Math.round(l), Math.round(l+w)); } } }
+if (DEV) window.bounds = BOUNDS;
+
+// =====================================================================
+// 画面【改】
+// =====================================================================
+let bgCache = null;   // 静态背景画到离屏画布，每帧只贴图（手机不卡）
+function background(){
+  if (!bgCache){ bgCache = document.createElement('canvas'); bgCache.width = W; bgCache.height = H; const b = bgCache.getContext('2d');
+    const gr = b.createLinearGradient(0,0,0,H); gr.addColorStop(0, PUR); gr.addColorStop(1, INK); b.fillStyle = gr; b.fillRect(0,0,W,H);
+    b.fillStyle='rgba(255,255,255,.06)'; for (let y=20;y<H;y+=36) for (let x=(y/36%2)*18+10;x<W;x+=36){ b.beginPath(); b.arc(x,y,3,0,6.29); b.fill(); } }
+  g.drawImage(bgCache, 0, 0, W, H);
+}
+function titleScreen(){
+  sticker(T('title'), W/2, 300, LANG==='en'?64:80, '#fff');
+  txt(T('sub'), W/2, 370, 26, CREAM);
+  button('start', T('start'), W/2-150, 620, 300, 92);
+  txt(T('best', best), W/2, 770, 24, CREAM);
+  langToggle();
+}
+function playScreen(){
+  sticker(T('score', st.score), W/2, 110, 48, YEL);
+  // 【改】画游戏主体
+}
+function overScreen(win){
+  g.fillStyle = 'rgba(27,18,48,.8)'; g.fillRect(0,0,W,H);   // 弹窗时盖住 HUD
+  panel(48, 220, W-96, 480, 32);
+  sticker(win?T('win'):T('over'), W/2, 320, 56, win?YEL:'#fff');
+  const [tier, desc] = rating();
+  sticker(tier, W/2, 440, 72, PINK); txt(desc, W/2, 500, 26, INK);
+  txt(T('score', st.score)+' · '+T('best', best), W/2, 560, 24, INK);
+  button('again', T('again'), W/2-150, 760, 300, 88);
+  homeBtn();
+}
+// 角落固定：左上回首页，右上声音
+function homeBtn(){ const x=44,y=50; g.fillStyle='rgba(27,18,48,.55)'; g.beginPath(); g.arc(x,y,24,0,6.29); g.fill();
+  g.fillStyle='#fff'; g.beginPath(); g.moveTo(x-12,y); g.lineTo(x,y-12); g.lineTo(x+12,y); g.lineTo(x+8,y); g.lineTo(x+8,y+11); g.lineTo(x-8,y+11); g.lineTo(x-8,y); g.closePath(); g.fill();
+  buttons.push({id:'home', x:x-26, y:y-26, w:52, h:52}); }
+function muteBtn(){ const x=W-44, y=50; g.fillStyle='rgba(27,18,48,.55)'; g.beginPath(); g.arc(x,y,24,0,6.29); g.fill();
+  g.fillStyle='#fff'; g.beginPath(); g.moveTo(x-12,y-5); g.lineTo(x-5,y-5); g.lineTo(x+3,y-12); g.lineTo(x+3,y+12); g.lineTo(x-5,y+5); g.lineTo(x-12,y+5); g.closePath(); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=3; if (muted){ g.beginPath(); g.moveTo(x+7,y-7); g.lineTo(x+17,y+7); g.moveTo(x+17,y-7); g.lineTo(x+7,y+7); g.stroke(); } else { g.beginPath(); g.arc(x+4,y,9,-0.8,0.8); g.stroke(); }
+  buttons.push({id:'mute', x:x-26, y:y-26, w:52, h:52}); }
+function langToggle(){ const x=24, y=24, w=96, h=44; g.fillStyle='#fff'; rr(x,y,w,h,22); g.fill(); g.lineWidth=4; g.strokeStyle=LINE; g.stroke();
+  g.fillStyle=PUR; rr(LANG==='zh'?x+5:x+w/2, y+5, w/2-5, h-10, 18); g.fill();
+  txt('中', x+w/4+2, y+31, 20, LANG==='zh'?'#fff':LINE, 'center', 999); txt('EN', x+3*w/4-2, y+31, 18, LANG==='en'?'#fff':LINE, 'center', 999);
+  buttons.push({id:'lang', x, y, w, h}); }
+
+// ---------- 主循环 ----------
+let last = 0;
+function frame(ts){
+  const dt = Math.min(0.05, (ts - (last||ts))/1000); last = ts;
+  update(dt); buttons = [];
+  g.save(); if (st.shake > 0.5) g.translate((Math.sin(ts/23))*st.shake, (Math.cos(ts/29))*st.shake);
+  background();
+  if (st.phase==='play' || st.phase==='over' || st.phase==='win') playScreen();
+  g.restore();
+  if (st.phase==='title') titleScreen();
+  if (st.phase==='over') overScreen(false);
+  if (st.phase==='win') overScreen(true);
+  muteBtn();
+  requestAnimationFrame(frame);
+}
+
+// ---------- 输入（鼠标、触屏、空格/回车通用）----------
+function hit(px,py){ for (let i=buttons.length-1;i>=0;i--){ const b=buttons[i]; if (px>=b.x && px<=b.x+b.w && py>=b.y && py<=b.y+b.h) return b.id; } return null; }
+function pos(e){ const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width, (e.clientY-r.top)*H/r.height]; }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); audio(); const [x,y]=pos(e); const id = hit(x,y); st.press = id;
+  if (!id && st.phase==='play') Engine.act('TAP'); });   // 按下就生效，不等抬手
+cv.addEventListener('pointerup', e => { const [x,y]=pos(e); const id = hit(x,y); const was = st.press; st.press=null; if (!id || id!==was) return; onButton(id); });
+function onButton(id){
+  SFX.click();
+  if (id==='lang'){ LANG = LANG==='zh'?'en':'zh'; store.set('lang', LANG); setTitle(); return; }
+  if (id==='mute'){ muted=!muted; store.set('mute', muted); return; }
+  if (id==='start' || id==='again'){ startGame(); return; }
+  if (id==='home'){ reset('title'); return; }
+}
+window.addEventListener('keydown', e => { if (e.code==='Space' || e.code==='Enter'){ e.preventDefault(); audio();
+  if (st.phase==='play') Engine.act('TAP'); else startGame(); } });
+
+// ---------- B站 App 安全区（Toy SDK 11-25 更新）----------
+// App 内全屏：顶部状态栏 + 右上胶囊、底部互动条会压住画面；网页端没有容器，保持原布局
+let SA = {top:0, bottom:0}, IN_APP = false;
+const CAP_H = 52, BAR_H = 56;
+function initSafeArea(tries){
+  const t = window.toy;
+  if (!t || !t.getContainerState){ if ((tries||0) < 30) setTimeout(()=>initSafeArea((tries||0)+1), 300); return; }
+  const apply = s => { if (!s || !s.safeArea) return; IN_APP = true; SA = s.safeArea; fit(); };
+  t.getContainerState().then(apply).catch(()=>{});
+  try { t.onContainerChange(apply); } catch(e){}
+}
+// 电脑 / 手机通用：整体等比缩放；画布像素跟显示尺寸走，DPR 上限 2（设 3 手机会卡）
+function fit(){ const top = IN_APP ? (SA.top||0) + CAP_H : 0, bot = IN_APP ? (SA.bottom||0) + BAR_H : 0;
+  const wrap = document.getElementById('wrap'); if (wrap){ wrap.style.paddingTop = top+'px'; wrap.style.paddingBottom = bot+'px'; }
+  const s = Math.min(window.innerWidth/W, Math.max(200, window.innerHeight-top-bot)/H)*0.98; cv.style.width = (W*s)+'px'; cv.style.height = (H*s)+'px';
+  const R = Math.max(1, Math.min(2, Math.ceil(s*(window.devicePixelRatio||1)*4)/4));
+  if (R !== DPR){ DPR = R; cv.width = Math.round(W*R); cv.height = Math.round(H*R); g.setTransform(R,0,0,R,0,0); } }
+window.addEventListener('resize', fit); fit(); initSafeArea();
+setTitle(); reset('title');
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load('30px "ZCOOL KuaiLe"'),document.fonts.load('30px "Fredoka"')]).catch(()=>{}) : Promise.resolve()).then(()=>requestAnimationFrame(frame));
+})();
+</script>
+</body>
+</html>
