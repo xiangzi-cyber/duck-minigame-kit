@@ -33,7 +33,7 @@ chk = rd(os.path.join(F, '03_验收清单.md'))
 if chk:
     done, todo = chk.count('- [x]'), chk.count('- [ ]'); out.append(f'- 验收清单：{done} 项已勾，{todo} 项未勾')
 # 回灌候选：日志里出现、但通用文件里还没有的关键词
-general = ''.join(rd(p) for p in [os.path.join(KIT, '..', n) for n in ['B站Toy小游戏_制作经验.md', '小游戏开发流程_从需求到上线.md', '商单质量标准.md']])
+general = ''.join(rd(p) for p in [os.path.join(KIT, 'docs', n) for n in ['B站Toy小游戏_制作经验.md', '小游戏开发流程_从需求到上线.md', '商单质量标准.md']])
 cands = []
 for line in log.splitlines():
     if line.lstrip().startswith('#'): continue
