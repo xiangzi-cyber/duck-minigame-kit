@@ -34,7 +34,7 @@ if ipj:
     rows = [l for l in ipj.splitlines() if re.match(r'\|\s*\S', l) and re.search(r'J\d', l) and not l.startswith('| 时间')]
     done = [l for l in rows if re.search(r'J\d[^|]*\|[^|]*\S[^|]*\|\s*\S', l) and l.count('|') > 4 and l.split('|')[4].strip()]
     ids = sorted(set(re.findall(r'J\d', ' '.join(done))))
-    miss = [j for j in ['J0','J1','J2','J3','J4','J5','J6'] if j not in ids and j != 'J6']
+    miss = [j for j in ['J0','J4'] if j not in ids]
     nox = sum(1 for l in done if '未调用小晚' in l)
     out.append(f'- IP 判断：已做 {", ".join(ids) or "无"}' + (f'；⚠️ 缺 {", ".join(miss)}' if miss else '') + (f'；⚠️ {nox} 次未调用小晚' if nox else ''))
 else: out.append('- IP 判断：⚠️ 没有 05_IP判断记录.md')
