@@ -8,6 +8,8 @@
 
 **[在线玩《叠叠鸭科夫》](https://apiaoqzh.site/duckov/)** · [发给你的智能体](#发给你的智能体) · [宣传 PV 工作台](https://github.com/xiangzi-cyber/ip-game-pv-workflow)
 
+**▶ 工作台页面：[叠叠鸭 · 游戏制作工作台](https://xiangzi.apiaoqzh.site/systems/diedieya-game/)**
+
 ![用这套工作台做的《叠叠鸭：好感度 100》实机画面](docs/media/game-demo.gif)
 
 **案例《叠叠鸭：好感度 100》**：鸭子在半空晃，点一下放下去，叠得越稳，好感度越高。立项当晚出原型，12 月 1 日上架 B 站 Toy。上图是游戏实机画面。
