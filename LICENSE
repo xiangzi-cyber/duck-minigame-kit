@@ -1,0 +1,35 @@
+叠叠鸭小游戏工作台（duck-minigame-kit） 非商业许可 1.0
+Copyright (c) 2026 罗旭清（小金鱼箱子）
+
+本许可适用于本仓库里作者自己写的文档、流程、Skill 规则、模板、脚本和图解。仓库里的第三方内容（fonts/ 文件夹里的 ZCOOL 快乐体、Fredoka 字体，均为 SIL OFL 1.1，见 fonts/ 里的许可文件）适用它们各自的原许可，本许可不限制这些内容原本给予的权利。
+
+1. 可以做的（免费，不用打招呼）
+   为个人学习、研究和其他非商业目的，阅读、运行、复制、修改本仓库，做自己的版本；也可以非商业地转发原版或改过的版本。转发时须保留本许可和版权声明，改过的地方要写明改了。
+
+2. 商用要先取得书面授权
+   商业使用必须事先取得作者的书面授权。商业使用包括：用本仓库或改过的版本赚钱，或者为商业目的服务，例如做付费项目、接商单、给客户交付、集成进商业产品、放进收费课程或会员内容、做商业营销。免费给客户用、但服务于商业目的的，也算商业使用。授权的范围和条件另外约定。
+
+3. 叠叠鸭形象不在许可范围内
+   「叠叠鸭」是作者的原创 IP（作品登记号 鲁作登字-2026-F-00562937）。它的名字、角色形象、插画、动图、视频和游戏画面只是作为案例放在仓库里展示，不因本许可获得任何授权。在你自己的作品里使用叠叠鸭的名字或形象（包括商用和非商用），须先取得作者的书面授权。
+
+4. 不能做的
+   不得删除版权和许可声明；不得暗示作者为你改过的版本、做出来的作品或服务背书；不得把本仓库或改过的版本改成允许未经授权的商业使用。本许可也不授予任何第三方 AI 服务、平台、素材或账号的使用权，这些须自行取得。
+
+5. 免责
+   本仓库按现状提供，不作任何担保。在法律允许的范围内，作者不对使用本仓库造成的损失负责。
+
+6. 终止
+   违反本许可，相应的许可自动终止，须停止不符合许可的使用和转发。
+
+这是一份带非商业限制的源码公开许可，不是 MIT、Apache-2.0 这类允许商用的开源许可。
+商业授权、叠叠鸭形象授权请联系作者：https://github.com/xiangzi-cyber
+
+---
+
+English summary (the Chinese text above prevails)
+
+- Free for personal learning, research and other non-commercial use: read, run, copy, modify, and share non-commercially, keeping this license and the copyright notice and marking your changes.
+- Commercial use (paid projects, client work, commissions, commercial products, paid courses or memberships, marketing) requires prior written permission from the author.
+- The "Duck Stack" (叠叠鸭) IP — its name, character, illustrations, GIFs, videos and game footage — is shown here as a case study only and is NOT licensed. Using it in your own work, commercial or not, requires written permission.
+- Third-party content keeps its own license. No warranty. Breaching this license terminates it.
+- Contact for commercial or IP licensing: https://github.com/xiangzi-cyber
