@@ -8,7 +8,7 @@
 
 **[在线玩《叠叠鸭科夫》](https://apiaoqzh.site/duckov/)** · [发给你的智能体](#发给你的智能体) · [宣传 PV 工作台](https://github.com/xiangzi-cyber/ip-game-pv-workflow)
 
-**▶ 工作台页面：[叠叠鸭 · 游戏制作工作台](https://xiangzi.apiaoqzh.site/systems/diedieya-game/)**
+**▶ 工作台介绍：[叠叠鸭 · 游戏制作工作台](https://xiangzi.apiaoqzh.site/systems/diedieya-game/)**
 
 ![用这套工作台做的《叠叠鸭：好感度 100》实机画面](docs/media/game-demo.gif)
 
